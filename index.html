@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>بنك الأسئلة التفاعلي - The Bokhary Guide (كامل)</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: linear-gradient(145deg, #0a1622 0%, #0b1c2a 100%);
+            font-family: 'Segoe UI', 'Tajawal', 'Cairo', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+            padding: 2rem 1rem;
+            min-height: 100vh;
+            position: relative;
+            color: #eef4ff;
+        }
+        body::before {
+            content: "Oss_l";
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            font-size: 4.5rem;
+            font-weight: 900;
+            color: rgba(30, 80, 120, 0.2);
+            pointer-events: none;
+            z-index: 0;
+            font-family: monospace;
+            letter-spacing: 4px;
+        }
+        body::after {
+            content: "Oss_l";
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(25deg);
+            font-size: 10rem;
+            font-weight: 800;
+            color: rgba(20, 60, 100, 0.12);
+            pointer-events: none;
+            z-index: 0;
+            font-family: monospace;
+            white-space: nowrap;
+        }
+        .container {
+            max-width: 950px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+        .quote-card {
+            background: rgba(12, 35, 55, 0.8);
+            backdrop-filter: blur(12px);
+            border-radius: 2rem;
+            padding: 1.2rem 1.8rem;
+            margin-bottom: 2rem;
+            text-align: center;
+            border: 1px solid rgba(66, 153, 225, 0.4);
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.3);
+        }
+        .quote-text {
+            font-size: 1.3rem;
+            font-weight: 500;
+            line-height: 1.5;
+            color: #d9eaff;
+        }
+        .quote-author {
+            margin-top: 8px;
+            font-size: 0.85rem;
+            color: #7aa9c4;
+        }
+        .chapter-selector {
+            background: #0b2a3e;
+            padding: 0.8rem 1.2rem;
+            border-radius: 2rem;
+            margin-bottom: 2rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            border: 1px solid #1e4a6e;
+        }
+        .chapter-label {
+            font-weight: bold;
+            background: #0a2a3c;
+            padding: 0.4rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.9rem;
+        }
+        select {
+            background: #0f2f42;
+            border: 1px solid #2c6e9e;
+            padding: 0.6rem 1.2rem;
+            border-radius: 2rem;
+            color: white;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            outline: none;
+            font-family: inherit;
+        }
+        select:hover { background: #174a66; }
+        .quiz-card {
+            background: #0b1e2c;
+            border-radius: 2rem;
+            padding: 1.8rem;
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.5);
+            border: 1px solid #2b5c7c;
+        }
+        .question-text {
+            font-size: 1.5rem;
+            font-weight: 600;
+            line-height: 1.4;
+            margin-bottom: 1.8rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 2px dashed #2c6285;
+        }
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        .option-item {
+            background: #0e2638;
+            border-radius: 1.5rem;
+            padding: 0.9rem 1.2rem;
+            border: 1px solid #2d6385;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .option-item:hover {
+            background: #1d4b66;
+            transform: translateX(5px);
+            border-color: #66b5e8;
+        }
+        .option-prefix {
+            font-weight: 800;
+            background: #1f4864;
+            width: 34px;
+            height: 34px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+        .feedback {
+            background: #021a28;
+            border-radius: 1.5rem;
+            padding: 1rem 1.4rem;
+            margin: 1.2rem 0;
+            border-right: 5px solid #3b82f6;
+        }
+        .correct-feedback { border-right-color: #10b981; background: #06212e; color: #bcf0da; }
+        .wrong-feedback { border-right-color: #ef4444; background: #1f1a2e; }
+        .next-btn {
+            background: linear-gradient(95deg, #1e5a7a, #0f3b55);
+            border: none;
+            padding: 0.9rem 1.8rem;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 3rem;
+            color: white;
+            cursor: pointer;
+            width: 100%;
+            transition: 0.2s;
+            font-family: inherit;
+        }
+        .next-btn:hover {
+            background: linear-gradient(95deg, #2f78a0, #1c5477);
+            transform: scale(0.98);
+        }
+        .question-counter {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 1rem;
+            font-size: 0.85rem;
+            color: #9bbdd4;
+        }
+        .status-msg {
+            background: #0e2d3f;
+            border-radius: 2rem;
+            padding: 0.5rem 1rem;
+            text-align: center;
+            font-size: 0.85rem;
+            margin-top: 1rem;
+        }
+        footer {
+            margin-top: 2.5rem;
+            text-align: center;
+            font-size: 0.7rem;
+            opacity: 0.5;
+        }
+        @media (max-width: 600px) {
+            .question-text { font-size: 1.2rem; }
+            .option-item { font-size: 0.85rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="quote-card" id="quoteBox">
+        <div class="quote-text" id="quoteText">"لا تيأس، فالمعرفة نور والاجتهاد يفتح كل الأبواب."</div>
+        <div class="quote-author" id="quoteAuthor">— حكمة اليوم</div>
+    </div>
+
+    <div class="chapter-selector">
+        <span class="chapter-label">📚 اختر الشبتر :</span>
+        <select id="chapterSelect"></select>
+        <span style="font-size:0.8rem;">✅ اختر إجابة ثم التالي</span>
+    </div>
+
+    <div class="quiz-card">
+        <div class="question-text" id="questionText">جاري تحميل الأسئلة...</div>
+        <div class="options-list" id="optionsContainer"></div>
+        <div id="feedbackArea"></div>
+        <button class="next-btn" id="nextBtn">➡ السؤال التالي</button>
+        <div class="question-counter">
+            <span id="currentIdxSpan">--</span>
+            <span id="totalSpan">--</span>
+        </div>
+    </div>
+    <div class="status-msg" id="statusMsg">✨ اختر شبتر من القائمة للبدء</div>
+    <footer>Oss_l • بنك أسئلة البخاري (كامل 91 سؤالاً) • رفع الروح المعنوية والتميز</footer>
+</div>
+
+<script>
+    // ============== البيانات الكاملة (جميع الأسئلة الـ 91) ==============
+    const chaptersData = {
+        "Chapter 1: Respiratory System": [
+            { text: "Q1: Which of the following is considered a life-threatening emergency that requires immediate therapy?", options: ["A) Bronchitis", "B) Tracheal obstruction", "C) Bronchial Asthma", "D) COPD"], correct: "B) Tracheal obstruction", explanation: "انسداد القصبة الهوائية يهدد الحياة بشكل فوري." },
+            { text: "Q2: Hemoptysis (coughing up blood) is a sign of:", options: ["A) Tracheal obstruction", "B) Dehydration", "C) Gastroenterology", "D) Osteoporosis"], correct: "A) Tracheal obstruction", explanation: "نفث الدم علامة شائعة لانسداد مجرى الهواء العلوي." },
+            { text: "Q3: Which of the following is NOT a symptom of Bronchitis?", options: ["A) Cough", "B) Production of mucus", "C) Chest discomfort", "D) Barrel chest"], correct: "D) Barrel chest", explanation: "Barrel chest يحدث في COPD المتقدم وليس التهاب الشعب الحاد." },
+            { text: "Q4: True or False: Asthma symptoms typically occur at night or in the early morning hours.", options: ["A) True", "B) False"], correct: "A) True", explanation: "أعراض الربو تزداد سوءًا ليلاً وفي الصباح الباكر." },
+            { text: "Q5: Which of the following is a trigger for Bronchial Asthma?", options: ["A) Acid reflux", "B) Exercise", "C) Emotional stress", "D) All of the above"], correct: "D) All of the above", explanation: "كلها محفزات معروفة للربو." },
+            { text: "Q6: Pneumonia primarily affects the small air sacs in the lungs known as:", options: ["A) Bronchi", "B) Trachea", "C) Alveoli", "D) Pleura"], correct: "C) Alveoli", explanation: "الالتهاب الرئوي يؤثر على الحويصلات الهوائية." },
+            { text: "Q7: Which type of pneumonia is usually more serious because the bacteria may be more resistant to antibiotics?", options: ["A) Community-acquired pneumonia (CAP)", "B) Hospital-acquired pneumonia (HAP)", "C) Viral pneumonia", "D) Fungal pneumonia"], correct: "B) Hospital-acquired pneumonia (HAP)", explanation: "HAP غالباً مقاومة للمضادات الحيوية." },
+            { text: "Q8: True or False: Bacterial pneumonia may cause a fever as high as 40°C along with profuse sweating and bluish lips.", options: ["A) True", "B) False"], correct: "A) True", explanation: "ارتفاع الحرارة والزرقة من علامات الالتهاب البكتيري الحاد." },
+            { text: "Q9: Which symptom is a characteristic of COPD and Emphysema in later stages?", options: ["A) Barrel chest", "B) Sudden weight gain", "C) High blood pressure", "D) Frequent urination"], correct: "A) Barrel chest", explanation: "الصدر البرميلي يحدث بسبب احتباس الهواء." },
+            { text: "Q10: Subcutaneous emphysema and upper airway foreign bodies are indications for:", options: ["A) Bronchoscopy", "B) Tracheostomy", "C) Blood transfusion", "D) Appendectomy"], correct: "B) Tracheostomy", explanation: "في الحالات الطارئة لفتح مجرى الهواء." }
+        ],
+        "Chapter 2: Digestive System": [
+            { text: "Q11: The most common cause of Gastritis and Peptic Ulcers is:", options: ["A) E. coli", "B) Streptococcus", "C) Helicobacter pylori (H. pylori)", "D) Viral infection"], correct: "C) Helicobacter pylori (H. pylori)", explanation: "الجرثومة الحلزونية هي المسبب الرئيسي." },
+            { text: "Q12: True or False: Nearly 75% of people with peptic ulcers do not have any symptoms.", options: ["A) True", "B) False"], correct: "A) True", explanation: "معظم قرحات المعدة غير عرضية." },
+            { text: "Q13: Which of the following is a symptom of Peptic Ulcer?", options: ["A) Fatty food intolerance", "B) Burning stomach pain", "C) Heartburn", "D) All of the above"], correct: "D) All of the above", explanation: "كلها أعراض شائعة للقرحة." },
+            { text: "Q14: Hepatitis means inflammation of the:", options: ["A) Stomach", "B) Gallbladder", "C) Liver", "D) Intestines"], correct: "C) Liver", explanation: "التهاب الكبد." },
+            { text: "Q15: True or False: Pale stool and dark urine are common symptoms of Hepatitis.", options: ["A) True", "B) False"], correct: "A) True", explanation: "علامات اليرقان الانسدادي." },
+            { text: "Q16: Which of the following is a later clinical manifestation of Liver Cirrhosis?", options: ["A) Esophageal varices", "B) Spider angiomas", "C) Ascites", "D) All of the above"], correct: "D) All of the above", explanation: "كلها مضاعفات متقدمة للتليف الكبدي." },
+            { text: "Q17: The accumulation of fluid in the abdomen due to liver cirrhosis is called:", options: ["A) Edema", "B) Ascites", "C) Hepatomegaly", "D) Jaundice"], correct: "B) Ascites", explanation: "الاستسقاء البطني." },
+            { text: "Q18: Viral, bacterial, or parasitic infections of the gut are the etiology of:", options: ["A) Hepatitis", "B) Gastroenteritis", "C) Gastritis", "D) Appendicitis"], correct: "B) Gastroenteritis", explanation: "التهاب المعدة والأمعاء." },
+            { text: "Q19: True or False: Sunken eyes and lack of tears are signs of dehydration.", options: ["A) True", "B) False"], correct: "A) True", explanation: "علامات الجفاف الواضحة." },
+            { text: "Q20: Difficulty swallowing (dysphagia) is a major symptom of:", options: ["A) Esophageal cancer", "B) Peptic ulcer", "C) Liver cirrhosis", "D) Gastritis"], correct: "A) Esophageal cancer", explanation: "عسر البلع عرض خطير لسرطان المريء." },
+            { text: "Q21: The most common cause of Gingivitis is:", options: ["A) Poor oral hygiene", "B) H. pylori", "C) Smoking", "D) Stress"], correct: "A) Poor oral hygiene", explanation: "نظافة الفم السيئة تسبب التهاب اللثة." },
+            { text: "Q22: Severe pain in the upper right abdomen that spreads to the right shoulder is a classic sign of:", options: ["A) Appendicitis", "B) Renal stones", "C) Cholecystitis", "D) Intestinal obstruction"], correct: "C) Cholecystitis", explanation: "ألم مرجعي للحق shoulder بسبب التهاب المرارة." },
+            { text: "Q23: True or False: Inability to pass gas or stool is a symptom of Intestinal Obstruction.", options: ["A) True", "B) False"], correct: "A) True", explanation: "انقطاع الغائط والريح من علامات الانسداد." },
+            { text: "Q24: Appendicitis peak incidence occurs between the ages of:", options: ["A) 5-8 years", "B) 10-12 years", "C) 20-25 years", "D) 40-50 years"], correct: "B) 10-12 years", explanation: "ذروة التهاب الزائدة في سن 10-12." },
+            { text: "Q25: Rebound pain or tenderness in the Right Lower Quadrant (RLQ) is located at:", options: ["A) McBurney's Point", "B) Epigastric region", "C) Umbilical region", "D) Femoral canal"], correct: "A) McBurney's Point", explanation: "نقطة مكبيرني علامة الزائدة." },
+            { text: "Q26: True or False: Sudden pain relief in appendicitis is a good sign and means the patient is cured.", options: ["A) True", "B) False"], correct: "B) False", explanation: "قد يشير إلى تمزق الزائدة والتهاب البريتون." },
+            { text: "Q27: An abdominal hernia occurring at the site of a previous surgical incision is called:", options: ["A) Epigastric hernia", "B) Umbilical hernia", "C) Incisional hernia", "D) Femoral hernia"], correct: "C) Incisional hernia", explanation: "فتق جدار البطن بعد العملية الجراحية." },
+            { text: "Q28: Bright red blood on stools and mucus leakage are symptoms of:", options: ["A) Hemorrhoids", "B) Peptic ulcer", "C) Hepatitis", "D) Hernia"], correct: "A) Hemorrhoids", explanation: "نزيف البواسير غالباً أحمر فاتح." }
+        ],
+        "Chapter 3: Cardiovascular System": [
+            { text: "Q29: According to AHA 2017 guidelines, a blood pressure of 135/85 mmHg is classified as:", options: ["A) Normal", "B) Elevated", "C) Stage 1 hypertension", "D) Stage 2 hypertension"], correct: "C) Stage 1 hypertension", explanation: "مرحلة أولى من ارتفاع الضغط." },
+            { text: "Q30: True or False: Hypertension is often called the 'silent killer' because it may not cause any symptoms.", options: ["A) True", "B) False"], correct: "A) True", explanation: "لا أعراض غالباً حتى تحدث مضاعفات." },
+            { text: "Q31: Chest pain caused by reduced blood flow to the heart (due to a blocked artery or plaque) is called:", options: ["A) Myocardial Infarction", "B) Angina Pectoris", "C) Heart Failure", "D) Rheumatic Fever"], correct: "B) Angina Pectoris", explanation: "الذبحة الصدرية ألم مؤقت بسبب نقص التروية." },
+            { text: "Q32: A patient describes their chest pain as 'an elephant sitting on the chest' with pain radiating to the left arm. This indicates:", options: ["A) Angina Pectoris", "B) Myocardial Infarction (Heart Attack)", "C) COPD", "D) Asthma"], correct: "B) Myocardial Infarction (Heart Attack)", explanation: "علامة كلاسيكية لاحتشاء عضلة القلب." },
+            { text: "Q33: Swelling of the abdomen (ascites) and coughing up pink, foamy mucus are symptoms of:", options: ["A) Heart Failure", "B) Hypertension", "C) DVT", "D) Varicose veins"], correct: "A) Heart Failure", explanation: "فشل القلب الأيمن و الوذمة الرئوية." },
+            { text: "Q34: Rheumatic fever is an inflammatory disease that can develop as a complication of inadequately treated:", options: ["A) Hepatitis C", "B) Strep throat", "C) Viral pneumonia", "D) Gastroenteritis"], correct: "B) Strep throat", explanation: "الحمى الروماتيزمية تالية لعدوى المكورات العقدية." },
+            { text: "Q35: Which of the following is a MAJOR criteria for Rheumatic Fever (Jones Criteria)?", options: ["A) Fever", "B) Arthralgia", "C) Chorea", "D) Prolonged PR interval"], correct: "C) Chorea", explanation: "الرقص (Chorea) معيار رئيسي." },
+            { text: "Q36: True or False: Standing and walking upright increases the pressure in the veins, which can cause Varicose veins.", options: ["A) True", "B) False"], correct: "A) True", explanation: "الوقوف يزيد الضغط الوريدي ويسبب الدوالي." },
+            { text: "Q37: Which of the following is a risk factor for Deep Venous Thrombosis (DVT)?", options: ["A) Prolonged economy class air travel", "B) Pregnancy and Estrogen-containing OCP", "C) Recent surgery and Immobilization", "D) All of the above"], correct: "D) All of the above", explanation: "جميعها عوامل خطر للخثار الوريدي العميق." }
+        ],
+        "Chapter 4: Urinary System": [
+            { text: "Q38: A strong, persistent urge to urinate with a burning sensation is a symptom of:", options: ["A) Renal failure", "B) Urinary Tract Infection (UTI)", "C) Renal stones", "D) Appendicitis"], correct: "B) Urinary Tract Infection (UTI)", explanation: "أعراض التهاب المسالك البولية." },
+            { text: "Q39: True or False: Females should wipe from back to front after urinating to prevent UTIs.", options: ["A) True", "B) False"], correct: "B) False", explanation: "الطريقة الصحيحة من الأمام للخلف." },
+            { text: "Q40: Which of the following is a symptom of Renal Failure?", options: ["A) Changes in urination (Polyuria then Oliguria)", "B) Swelling of feet and ankles (Edema)", "C) Persistent itching", "D) All of the above"], correct: "D) All of the above", explanation: "كلها أعراض للفشل الكلوي." },
+            { text: "Q41: Pain that radiates to the lower abdomen and groin, coming in waves, is a classic symptom of:", options: ["A) Renal Stones", "B) Peptic Ulcer", "C) DVT", "D) Gastritis"], correct: "A) Renal Stones", explanation: "مغص كلوي ينتشر للأربية." },
+            { text: "Q42: Which diagnostic test uses an X-ray to detect renal stones?", options: ["A) Cystoscopy", "B) KUB", "C) Liver Biopsy", "D) Endoscopy"], correct: "B) KUB", explanation: "صورة بسيطة للكلى والحالب والمثانة." }
+        ],
+        "Chapter 5: Central Nervous System": [
+            { text: "Q43: Carpal tunnel syndrome is an example of:", options: ["A) Polyneuropathy", "B) Mononeuropathy", "C) Myopathy", "D) Meningitis"], correct: "B) Mononeuropathy", explanation: "اعتلال عصب واحد." },
+            { text: "Q44: Numbness, stabbing pain, and burning pain in the extremities are symptoms of:", options: ["A) Peripheral Neuropathy", "B) Epilepsy", "C) Brain tumor", "D) Head injury"], correct: "A) Peripheral Neuropathy", explanation: "ألم عصبي طرفي." },
+            { text: "Q45: A sudden rush of electrical activity in the brain that causes unprovoked, recurrent seizures is:", options: ["A) Meningitis", "B) Stroke", "C) Epilepsy", "D) Neuropathy"], correct: "C) Epilepsy", explanation: "الصرع." },
+            { text: "Q46: True or False: During an absence seizure, the patient may have a vacant stare and blink rapidly.", options: ["A) True", "B) False"], correct: "A) True", explanation: "نوبات الغياب." },
+            { text: "Q47: Severe headache, stiff neck, photophobia, and a purple rash are signs of:", options: ["A) Brain tumor", "B) Epilepsy", "C) Meningitis", "D) Head injury"], correct: "C) Meningitis", explanation: "التهاب السحايا." },
+            { text: "Q48: Which of the following is an indication of a head injury?", options: ["A) Loss of consciousness", "B) Nasal discharge", "C) Scalp wound and fracture", "D) All of the above"], correct: "D) All of the above", explanation: "كلها علامات لرض الرأس." }
+        ],
+        "Chapter 6: Hematology": [
+            { text: "Q49: A condition where you don't have enough healthy red blood cells to carry adequate oxygen is:", options: ["A) Leukemia", "B) Hemophilia", "C) Anemia", "D) Thrombosis"], correct: "C) Anemia", explanation: "فقر الدم." },
+            { text: "Q50: True or False: Cold hands and feet, dizziness, and pallor (pale skin) are signs of anemia.", options: ["A) True", "B) False"], correct: "A) True", explanation: "أعراض فقر الدم." },
+            { text: "Q51: Cancer of the body's blood-forming tissues, including bone marrow, is called:", options: ["A) Anemia", "B) Leukemia", "C) Osteoporosis", "D) Cirrhosis"], correct: "B) Leukemia", explanation: "ابيضاض الدم." },
+            { text: "Q52: Which of the following is a symptom of Leukemia?", options: ["A) Easy bleeding or bruising", "B) Tiny red spots in the skin (petechiae)", "C) Swollen lymph nodes, enlarged liver or spleen", "D) All of the above"], correct: "D) All of the above", explanation: "كلها أعراض لسرطان الدم." }
+        ],
+        "Chapter 7: Endocrine System": [
+            { text: "Q53: Sudden weight loss despite increased appetite, tachycardia, and bulging eyes are signs of:", options: ["A) Hypothyroidism", "B) Diabetes Mellitus", "C) Hyperthyroidism", "D) Gastritis"], correct: "C) Hyperthyroidism", explanation: "فرط الدرقية." },
+            { text: "Q54: True or False: Intolerance to heat and excessive sweating are signs of Hyperthyroidism.", options: ["A) True", "B) False"], correct: "A) True", explanation: "علامات فرط الأيض." },
+            { text: "Q55: Weight gain, feeling cold, puffy face, and dry skin are symptoms of:", options: ["A) Hyperthyroidism", "B) Hypothyroidism", "C) Anemia", "D) Pneumonia"], correct: "B) Hypothyroidism", explanation: "قصور الدرقية." },
+            { text: "Q56: Polyuria, Polydipsia, and Polyphagia are the classic signs of:", options: ["A) Renal Failure", "B) Diabetes Mellitus", "C) UTI", "D) Hepatitis"], correct: "B) Diabetes Mellitus", explanation: "الثلاثية الكلاسيكية للسكري." },
+            { text: "Q57: True or False: Slow-healing sores and frequent infections can be signs of Diabetes Mellitus.", options: ["A) True", "B) False"], correct: "A) True", explanation: "مضاعفات السكري." },
+            { text: "Q58: Presence of ketones in the urine is a byproduct of the breakdown of muscle and fat, most common in:", options: ["A) Type 1 Diabetes", "B) Hypothyroidism", "C) Gastritis", "D) Liver Cirrhosis"], correct: "A) Type 1 Diabetes", explanation: "الحماض الكيتوني السكري." }
+        ],
+        "Chapter 8: Locomotor System": [
+            { text: "Q59: A disease that causes bones to become weak and brittle, leading to a stooped posture and easy fractures, is:", options: ["A) Osteoarthritis", "B) Osteoporosis", "C) Rheumatoid Arthritis", "D) Leukemia"], correct: "B) Osteoporosis", explanation: "هشاشة العظام." },
+            { text: "Q60: True or False: Corticosteroid use, smoking, and a sedentary lifestyle are risk factors for Osteoporosis.", options: ["A) True", "B) False"], correct: "A) True", explanation: "كلها عوامل خطر." },
+            { text: "Q61: A joint condition where the protective cartilage wears down, causing a grating sensation during movement, is:", options: ["A) Osteoporosis", "B) Osteoarthritis", "C) DVT", "D) Neuropathy"], correct: "B) Osteoarthritis", explanation: "خشونة المفاصل." },
+            { text: "Q62: Joint stiffness that is most noticeable when waking up in the morning is a symptom of:", options: ["A) Osteoporosis", "B) Osteoarthritis", "C) Peripheral neuropathy", "D) Varicose veins"], correct: "B) Osteoarthritis", explanation: "تيبس الصباح." }
+        ],
+        "Chapter 9: General Surgery & Extra (Q63-Q91)": [
+            { text: "Q63: Cool, clammy skin, rapid pulse, rapid breathing, and altered conscious state after trauma indicate:", options: ["A) Shock", "B) Hypertension", "C) Asthma", "D) Epilepsy"], correct: "A) Shock", explanation: "علامات الصدمة." },
+            { text: "Q64: True or False: Bleeding disorders (like hemophilia) and Leukemia are indications for a blood transfusion.", options: ["A) True", "B) False"], correct: "A) True", explanation: "نقل الدم له ما يبرره." },
+            { text: "Q65: If a patient shows signs of a blood transfusion reaction (like fever, chest pain, or wheezing), the FIRST action is to:", options: ["A) Give antibiotics", "B) STOP THE BLOOD", "C) Increase the transfusion rate", "D) Call the family"], correct: "B) STOP THE BLOOD", explanation: "أول إجراء هو إيقاف نقل الدم." },
+            { text: "Q66: A hemolytic transfusion reaction is severe and characterized by:", options: ["A) Low back pain and chest pain", "B) Hemoglobinuria", "C) High respiratory rate", "D) All of the above"], correct: "D) All of the above", explanation: "تفاعل انحلالي شديد." },
+            { text: "Q67: Healing of a clean incised surgical wound with rapid complete closure and minimal fibrosis is called:", options: ["A) Secondary healing", "B) Primary healing (First Intention)", "C) Tertiary healing", "D) Laceration healing"], correct: "B) Primary healing", explanation: "الالتئام الأولى." },
+            { text: "Q68: True or False: Secondary healing occurs in wounds with extensive soft tissue loss and leaves a wide, contracted scar.", options: ["A) True", "B) False"], correct: "A) True", explanation: "الالتئام الثانوي." },
+            { text: "Q69: In COPD, the need to clear your throat first thing in the morning is due to:", options: ["A) Viral infection", "B) Excess mucus in the lungs", "C) Acid reflux", "D) Dust allergies"], correct: "B) Excess mucus in the lungs", explanation: "فرط الإفراز المخاطي." },
+            { text: "Q70: True or False: A sign of Late Liver Cirrhosis is Palmar Erythema (redness of palms).", options: ["A) True", "B) False"], correct: "A) True", explanation: "علامة كبدية مزمنة." },
+            { text: "Q71: Which of the following is NOT a type of wound?", options: ["A) Abrasion", "B) Avulsion", "C) Puncture", "D) Hemolysis"], correct: "D) Hemolysis", explanation: "انحلال الدم ليس نوعاً من الجروح." },
+            { text: "Q72: True or False: Viral gastroenteritis does NOT cause fever.", options: ["A) True", "B) False"], correct: "B) False", explanation: "التهاب المعدة الفيروسي يمكن أن يسبب حمى." },
+            { text: "Q73: Finger clubbing and localized edema are clinical signs of:", options: ["A) Hypothyroidism", "B) Hyperthyroidism", "C) Appendicitis", "D) Meningitis"], correct: "B) Hyperthyroidism", explanation: "تغيرات الأصابع والوذمة تظهر في فرط الدرقية." },
+            { text: "Q74: In the assessment of Heart Failure, a patient might experience:", options: ["A) Decreased urination at night", "B) Increased need to urinate at night", "C) Blood in urine", "D) Painful urination"], correct: "B) Increased need to urinate at night", explanation: "التبول الليلي المتكرر من علامات فشل القلب." },
+            { text: "Q75: True or False: The classic symptom of an MI (Heart Attack) can be felt as a tight band on the chest.", options: ["A) True", "B) False"], correct: "A) True", explanation: "الضغط على الصدر كالشريط من الأعراض الكلاسيكية." },
+            { text: "Q76: Which diagnosis test is commonly used to confirm Liver Cirrhosis and Hepatitis?", options: ["A) Liver Biopsy", "B) EEG", "C) Bronchoscopy", "D) KUB"], correct: "A) Liver Biopsy", explanation: "خزعة الكبد هي التشخيص المؤكد." },
+            { text: "Q77: The 'barrel chest' symptom in COPD is caused by:", options: ["A) Liver enlargement", "B) Prolonged expiratory time and trapped air", "C) Excessive eating", "D) Heart failure"], correct: "B) Prolonged expiratory time and trapped air", explanation: "احتباس الهواء يسبب انتفاخ الصدر." },
+            { text: "Q78: Which condition involves 'spider angiomas' appearing on the face, neck, and shoulders?", options: ["A) Renal failure", "B) Leukemia", "C) Liver Cirrhosis", "D) Hypertension"], correct: "C) Liver Cirrhosis", explanation: "الأوردة العنكبوتية علامة من علامات التليف الكبدي." },
+            { text: "Q79: Decreased mental sharpness, muscle twitches, and cramps are symptoms related to the accumulation of toxins in:", options: ["A) Renal Failure", "B) Osteoarthritis", "C) Peptic Ulcer", "D) Asthma"], correct: "A) Renal Failure", explanation: "تراكم اليوريم في الفشل الكلوي." },
+            { text: "Q80: True or False: A DVT (Deep Venous Thrombosis) blood clot can break off and cause a Pulmonary Embolism.", options: ["A) True", "B) False"], correct: "A) True", explanation: "الانصمام الرئوي من مضاعفات الخثار الوريدي العميق." },
+            { text: "Q81: Which hernia occurs near the opening of the inguinal canal?", options: ["A) Umbilical hernia", "B) Epigastric hernia", "C) Direct/Indirect inguinal hernia", "D) Femoral hernia"], correct: "C) Direct/Indirect inguinal hernia", explanation: "الفتق الأربي يحدث بالقناة الأربية." },
+            { text: "Q82: True or False: A febrile blood transfusion reaction includes symptoms like headache, tachycardia, tachypnea, and fever.", options: ["A) True", "B) False"], correct: "A) True", explanation: "تفاعل حمى نقل الدم." },
+            { text: "Q83: Purplish patches or spots on the skin, night sweats, and bone tenderness are strong indicators of:", options: ["A) Leukemia", "B) Anemia", "C) Gastritis", "D) Hemorrhoids"], correct: "A) Leukemia", explanation: "علامات سرطان الدم." },
+            { text: "Q84: A patient with Hyperthyroidism may exhibit which symptom in the eyes?", options: ["A) Sunken eyes", "B) Bulging eyes", "C) Yellow eyes (Jaundice)", "D) Photophobia"], correct: "B) Bulging eyes", explanation: "جحوظ العينين من علامات فرط الدرقية." },
+            { text: "Q85: Which disease causes 'Loss of height over time'?", options: ["A) Osteoarthritis", "B) Leukemia", "C) Osteoporosis", "D) Peripheral Neuropathy"], correct: "C) Osteoporosis", explanation: "هشاشة العظام تسبب قصر القامة." },
+            { text: "Q86: A facial flush and hives/rash during a blood transfusion indicate a:", options: ["A) Mild allergic reaction", "B) Severe allergic reaction", "C) Hemolytic reaction", "D) Febrile reaction"], correct: "A) Mild allergic reaction", explanation: "تفاعل حساسية خفيف." },
+            { text: "Q87: True or False: Confusion and impaired memory can be symptoms of both Heart Failure and Hypothyroidism.", options: ["A) True", "B) False"], correct: "A) True", explanation: "الارتباك يحدث في الحالتين." },
+            { text: "Q88: Which test measures the oxygen level in the blood to help diagnose Pneumonia?", options: ["A) Sputum test", "B) Pulse oximetry", "C) Endoscopy", "D) Liver biopsy"], correct: "B) Pulse oximetry", explanation: "قياس الأكسجين بواسطة البلس أوكسيمتر." },
+            { text: "Q89: Unexplained weight loss is a symptom shared by which of the following diseases?", options: ["A) Type 1 Diabetes Mellitus", "B) Esophageal Cancer", "C) Tuberculosis / Pneumonia", "D) All of the above"], correct: "D) All of the above", explanation: "فقدان الوزن يحدث في كل هذه الأمراض." },
+            { text: "Q90: True or False: Epistaxis (nosebleeds) and Tinnitus (ringing in the ears) can be rare symptoms of severe Hypertension.", options: ["A) True", "B) False"], correct: "A) True", explanation: "نادراً ما يسبب الضغط الشديد رعافاً وطنيناً." },
+            { text: "Q91: The term 'Oliguria' in Renal Failure means:", options: ["A) Increased urine output", "B) Decreased urine output", "C) Blood in urine", "D) Painful urination"], correct: "B) Decreased urine output", explanation: "قلة البول (أقل من 400 مل/يوم)." }
+        ]
+    };
+
+    // اقتباسات تحفيزية
+    const motivationalQuotes = [
+        { text: "🌟 لا تنظر إلى الوراء إلا لتعبر الجسر الذي قطعته، وليس لتندم.", author: "د. إبراهيم الفقي" },
+        { text: "💪 النجاح ليس نهائياً، والفشل ليس قاتلاً: إنه الشجاعة للاستمرار التي تهم.", author: "ونستون تشرشل" },
+        { text: "📚 كلما تعلمت أكثر، كلما أدركت أنك لا تعرف شيئًا.", author: "أينشتاين" },
+        { text: "🏆 الذي يظن أنه قادر على شيء، والذي يظن أنه غير قادر، كلاهما على حق.", author: "هنري فورد" },
+        { text: "🎯 الإرادة هي مفتاح النجاح، وكل سؤال تخطئ فيه هو درس يقربك للإتقان.", author: "Oss_l" },
+        { text: "🔥 لا تنتظر الفرصة، بل اصنعها باجتهادك وعلمك.", author: "حكمة" },
+        { text: "🩺 المعرفة الطبية نور، واجتياز الأسئلة بداية الطريق.", author: "The Bokhary Guide" },
+        { text: "⭐ استمر في التقدم، فكل سؤال يصحح مسارك نحو التميز.", author: "Oss_l Academy" }
+    ];
+
+    let currentChapter = "";
+    let currentQuestions = [];
+    let currentIndex = 0;
+    let answered = false;
+    let selectedOptionText = "";
+
+    const chapterSelect = document.getElementById("chapterSelect");
+    const questionText = document.getElementById("questionText");
+    const optionsContainer = document.getElementById("optionsContainer");
+    const feedbackArea = document.getElementById("feedbackArea");
+    const nextBtn = document.getElementById("nextBtn");
+    const currentIdxSpan = document.getElementById("currentIdxSpan");
+    const totalSpan = document.getElementById("totalSpan");
+    const statusMsg = document.getElementById("statusMsg");
+    const quoteText = document.getElementById("quoteText");
+    const quoteAuthor = document.getElementById("quoteAuthor");
+
+    // تعبئة القائمة بالشباتر
+    for (let ch in chaptersData) {
+        let option = document.createElement("option");
+        option.value = ch;
+        option.textContent = ch;
+        chapterSelect.appendChild(option);
+    }
+
+    function changeQuote() {
+        let random = Math.floor(Math.random() * motivationalQuotes.length);
+        quoteText.textContent = motivationalQuotes[random].text;
+        quoteAuthor.textContent = `— ${motivationalQuotes[random].author}`;
+    }
+    changeQuote();
+    setInterval(changeQuote, 25000);
+
+    function renderCurrentQuestion() {
+        if (!currentQuestions.length) return;
+        const q = currentQuestions[currentIndex];
+        questionText.textContent = q.text;
+        optionsContainer.innerHTML = "";
+        q.options.forEach((opt, idx) => {
+            const letter = String.fromCharCode(65+idx);
+            const div = document.createElement("div");
+            div.className = "option-item";
+            div.innerHTML = `<span class="option-prefix">${letter}</span><span>${opt}</span>`;
+            div.addEventListener("click", () => handleAnswer(opt, div));
+            optionsContainer.appendChild(div);
+        });
+        feedbackArea.innerHTML = "";
+        answered = false;
+        selectedOptionText = "";
+        currentIdxSpan.textContent = `${currentIndex+1}`;
+        totalSpan.textContent = `${currentQuestions.length}`;
+    }
+
+    function handleAnswer(selectedOpt, element) {
+        if (answered) {
+            statusMsg.textContent = "⚠️ لقد أجبت بالفعل! اضغط على التالي للإنتقال.";
+            return;
+        }
+        const currentQ = currentQuestions[currentIndex];
+        const isCorrect = (selectedOpt === currentQ.correct);
+        selectedOptionText = selectedOpt;
+        answered = true;
+        const feedbackDiv = document.createElement("div");
+        feedbackDiv.className = "feedback " + (isCorrect ? "correct-feedback" : "wrong-feedback");
+        if (isCorrect) {
+            feedbackDiv.innerHTML = `✅ <strong>إجابة صحيحة!</strong> ${currentQ.explanation || ""}`;
+            statusMsg.textContent = "🎉 أحسنت! إجابة صحيحة. انتقل للسؤال التالي.";
+        } else {
+            feedbackDiv.innerHTML = `❌ <strong>إجابة خاطئة.</strong> الإجابة الصحيحة: ${currentQ.correct}.<br>📘 ${currentQ.explanation || ""}`;
+            statusMsg.textContent = "📖 أخطأت؟ لا بأس، تعلم من الشرح واصل بقوة.";
+        }
+        feedbackArea.innerHTML = "";
+        feedbackArea.appendChild(feedbackDiv);
+        // تسليط الضوء على الإجابة الصحيحة كمساعدة
+        const allOpts = document.querySelectorAll(".option-item");
+        allOpts.forEach(opt => {
+            const optText = opt.querySelector("span:last-child").innerText;
+            if (optText === currentQ.correct) {
+                opt.style.border = "2px solid #10b981";
+                opt.style.backgroundColor = "#135e3a4d";
+            }
+            if (optText === selectedOpt && !isCorrect) {
+                opt.style.border = "2px solid #ef4444";
+                opt.style.backgroundColor = "#7f1a1a4d";
+            }
+        });
+    }
+
+    function loadChapter(chapterName) {
+        if (!chaptersData[chapterName]) {
+            statusMsg.textContent = "❗ هذا الشبتر غير موجود، اختر شبتر آخر.";
+            return;
+        }
+        currentChapter = chapterName;
+        currentQuestions = [...chaptersData[chapterName]];
+        currentIndex = 0;
+        answered = false;
+        renderCurrentQuestion();
+        statusMsg.textContent = `✅ الآن في ${chapterName} - ${currentQuestions.length} سؤالاً. اختر إجابة واستمر!`;
+        feedbackArea.innerHTML = "";
+    }
+
+    chapterSelect.addEventListener("change", (e) => {
+        loadChapter(e.target.value);
+    });
+
+    nextBtn.addEventListener("click", () => {
+        if (!currentQuestions.length) {
+            loadChapter(chapterSelect.value);
+            return;
+        }
+        if (!answered) {
+            statusMsg.textContent = "⚠️ الرجاء اختر إجابة أولاً قبل الانتقال!";
+            return;
+        }
+        if (currentIndex + 1 < currentQuestions.length) {
+            currentIndex++;
+            answered = false;
+            renderCurrentQuestion();
+            statusMsg.textContent = `📖 سؤال ${currentIndex+1} من ${currentQuestions.length}، حظاً موفقاً!`;
+        } else {
+            statusMsg.textContent = "🏁 لقد أنهيت هذا الشبتر بالكامل! اختر شبتراً آخر أو استمتع بالمراجعة.";
+            feedbackArea.innerHTML = `<div class="feedback correct-feedback">🎉 تهانينا! أكملت جميع أسئلة ${currentChapter} 🎉<br>🌟 رائع، أنت في تقدم مستمر 🌟</div>`;
+            nextBtn.disabled = true;
+            setTimeout(() => { nextBtn.disabled = false; }, 100);
+        }
+    });
+
+    // تحميل أول شبتر تلقائياً
+    if (chapterSelect.options.length > 0) {
+        loadChapter(chapterSelect.options[0].value);
+    } else {
+        statusMsg.textContent = "⚠️ لم يتم العثور على بيانات، تأكد من الكود.";
+    }
+</script>
+</body>
+</html>
